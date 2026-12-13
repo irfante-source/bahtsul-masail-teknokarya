@@ -37,11 +37,11 @@ public class MainActivity extends AppCompatActivity {
 
     private void copyTuratsDb() {
         File dbFile = getDatabasePath("kitab_turats.db");
-        if (dbFile.exists() && dbFile.length() > 10000) return;
+        if (dbFile.exists() && dbFile.length() > 80000000L) return;
         dbFile.getParentFile().mkdirs();
         try (InputStream is = getAssets().open("kitab_turats.db");
              OutputStream os = new FileOutputStream(dbFile)) {
-            byte[] buf = new byte[8192];
+            byte[] buf = new byte[16384];
             int len;
             while ((len = is.read(buf)) > 0) os.write(buf, 0, len);
         } catch (Exception e) { e.printStackTrace(); }
@@ -52,7 +52,7 @@ public class MainActivity extends AppCompatActivity {
         public String getAppMode() { return BuildConfig.APP_MODE; }
 
         @JavascriptInterface
-        public String cariKitabLokal(String rawKeywords, String kategori) {
+        public String cariKitabLokal(String rawKeywords, String mode) {
             JSONArray res = new JSONArray();
             File dbFile = getDatabasePath("kitab_turats.db");
             if (!dbFile.exists() || rawKeywords == null) return res.toString();
@@ -60,28 +60,55 @@ public class MainActivity extends AppCompatActivity {
             if (clean.isEmpty()) return res.toString();
             String ftsQuery = clean.replaceAll("\\s+", " OR ");
             SQLiteDatabase db = null;
-            Cursor c = null;
             try {
                 db = SQLiteDatabase.openDatabase(dbFile.getPath(), null, SQLiteDatabase.OPEN_READONLY);
-                String sql = "SELECT k.kitab, k.level_tarjih, k.halaman, k.teks_arab " +
-                             "FROM kitab_isi k JOIN kitab_fts f ON k.id = f.rowid " +
-                             "WHERE kitab_fts MATCH ? " +
-                             "ORDER BY k.level_tarjih ASC, bm25(kitab_fts) ASC LIMIT 6";
-                c = db.rawQuery(sql, new String[]{ftsQuery});
-                while (c.moveToNext()) {
-                    JSONObject o = new JSONObject();
-                    o.put("kitab", c.getString(0));
-                    o.put("level", c.getInt(1));
-                    o.put("halaman", c.getInt(2));
-                    o.put("teks_arab", c.getString(3));
-                    res.put(o);
+                if ("4_madzhab".equals(mode)) {
+                    String[] madzahib = {"syafiiyah", "hanafiyah", "malikiyah", "hanabilah"};
+                    for (String m : madzahib) {
+                        queryKategori(db, ftsQuery, m, 2, res);
+                    }
+                } else if ("syafiiyah".equals(mode) || "tafsir".equals(mode) || "hadis".equals(mode) || "nahwu".equals(mode)) {
+                    queryKategori(db, ftsQuery, mode, 5, res);
+                } else {
+                    querySemua(db, ftsQuery, 5, res);
                 }
             } catch (Exception e) { e.printStackTrace(); }
-            finally {
-                if (c != null) c.close();
-                if (db != null) db.close();
-            }
+            finally { if (db != null) db.close(); }
             return res.toString();
+        }
+
+        private void queryKategori(SQLiteDatabase db, String ftsQuery, String kat, int limit, JSONArray out) {
+            String sql = "SELECT k.kitab, k.kategori, k.level_tarjih, k.halaman, k.teks_arab " +
+                         "FROM kitab_isi k JOIN kitab_fts f ON k.id = f.rowid " +
+                         "WHERE kitab_fts MATCH ? AND k.kategori = ? " +
+                         "ORDER BY k.level_tarjih ASC, bm25(kitab_fts) ASC LIMIT " + limit;
+            try (Cursor c = db.rawQuery(sql, new String[]{ftsQuery, kat})) {
+                while (c.moveToNext()) {
+                    JSONObject o = new JSONObject();
+                    o.put("kitab", c.getString(0) + " [" + c.getString(1).toUpperCase() + "]");
+                    o.put("level", c.getInt(2));
+                    o.put("halaman", c.getInt(3));
+                    o.put("teks_arab", c.getString(4));
+                    out.put(o);
+                }
+            } catch (Exception ignored) {}
+        }
+
+        private void querySemua(SQLiteDatabase db, String ftsQuery, int limit, JSONArray out) {
+            String sql = "SELECT k.kitab, k.kategori, k.level_tarjih, k.halaman, k.teks_arab " +
+                         "FROM kitab_isi k JOIN kitab_fts f ON k.id = f.rowid " +
+                         "WHERE kitab_fts MATCH ? " +
+                         "ORDER BY k.level_tarjih ASC, bm25(kitab_fts) ASC LIMIT " + limit;
+            try (Cursor c = db.rawQuery(sql, new String[]{ftsQuery})) {
+                while (c.moveToNext()) {
+                    JSONObject o = new JSONObject();
+                    o.put("kitab", c.getString(0) + " [" + c.getString(1).toUpperCase() + "]");
+                    o.put("level", c.getInt(2));
+                    o.put("halaman", c.getInt(3));
+                    o.put("teks_arab", c.getString(4));
+                    out.put(o);
+                }
+            } catch (Exception ignored) {}
         }
 
         @JavascriptInterface
