@@ -1,0 +1,48 @@
+﻿plugins {
+    id 'com.android.application'
+}
+android {
+    namespace 'com.teknokarya.bahtsulmasail'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.teknokarya.bahtsulmasail'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0.0'
+    }
+    flavorDimensions "versi"
+    productFlavors {
+        lite {
+            dimension "versi"
+            applicationIdSuffix ".lite"
+            versionNameSuffix "-lite"
+            resValue "string", "app_name", "BM Teknokarya Lite"
+            buildConfigField "String", "APP_MODE", '"lite"'
+        }
+        full {
+            dimension "versi"
+            applicationIdSuffix ".full"
+            versionNameSuffix "-full"
+            resValue "string", "app_name", "Bahtsul Masail Teknokarya"
+            buildConfigField "String", "APP_MODE", '"full"'
+        }
+        majelis {
+            dimension "versi"
+            applicationIdSuffix ".majelis"
+            versionNameSuffix "-majelis"
+            resValue "string", "app_name", "Forum BM Teknokarya"
+            buildConfigField "String", "APP_MODE", '"majelis"'
+        }
+    }
+    buildFeatures {
+        buildConfig true
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+}
