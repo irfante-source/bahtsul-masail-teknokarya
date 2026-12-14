@@ -1,4 +1,4 @@
-﻿name: Build Bahtsul Masail APK
+name: Build Bahtsul Masail APK
 on:
   push:
     branches: [ main ]
@@ -19,16 +19,16 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Build All Debug APKs
-        run: gradle assembleDebug
+        run: gradle assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: BM-Teknokarya-Lite
+          name: Mizanul-Masail-Lite
           path: app/build/outputs/apk/lite/debug/*.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Bahtsul-Masail-Teknokarya-Full
+          name: Mizanul-Masail-Full
           path: app/build/outputs/apk/full/debug/*.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Forum-BM-Teknokarya-Majelis
+          name: Mizanul-Masail-Majelis
           path: app/build/outputs/apk/majelis/debug/*.apk
