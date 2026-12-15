@@ -18,7 +18,7 @@ import java.util.ArrayList;
 public class MainActivity extends AppCompatActivity {
     private WebView webView;
     private DatabaseHelper dbHelper;
-    private static final String OTA_BASE = "https://raw.https://githubusercontent.com";
+    private static final String OTA_BASE = "https://raw.githubusercontent.com/irfante-source/bahtsul-masail-teknokarya/main/";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
