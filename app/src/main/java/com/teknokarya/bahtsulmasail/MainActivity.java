@@ -121,7 +121,7 @@ public class MainActivity extends AppCompatActivity {
         @JavascriptInterface public String ambilSemuaArsip() {
             JSONArray a = new JSONArray(); try (Cursor c = dbHelper.getReadableDatabase().rawQuery("SELECT id,pertanyaan,mode,jawaban,tanggal FROM arsip ORDER BY id DESC", null)) { while (c.moveToNext()) { JSONObject o = new JSONObject(); o.put("id", c.getLong(0)); o.put("pertanyaan", c.getString(1)); o.put("mode", c.getString(2)); o.put("jawaban", c.getString(3)); o.put("tanggal", c.getLong(4)); a.put(o); } } catch (Exception ignored) {} return a.toString();
         }
-        @JavascriptInterface public void cetakPdf() {
+        @JavascriptInterface @JavascriptInterface public void bagikanApk(){runOnUiThread(()->{try{File d=new File(getCacheDir(),"apk_share");if(!d.exists())d.mkdirs();File out=new File(d,"Mizanul-Masail.apk");try(InputStream i=new FileInputStream(getApplicationInfo().sourceDir);OutputStream o=new FileOutputStream(out)){byte[] b=new byte[16384];int l;while((l=i.read(b))>0)o.write(b,0,l);}android.net.Uri u=androidx.core.content.FileProvider.getUriForFile(this,getPackageName()+".fileprovider",out);Intent s=new Intent(Intent.ACTION_SEND);s.setType("application/vnd.android.package-archive");s.putExtra(Intent.EXTRA_STREAM,u);s.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);startActivity(Intent.createChooser(s,"Bagikan Mizanul Masail"));}catch(Exception e){Toast.makeText(this,"Gagal menyiapkan file APK",Toast.LENGTH_SHORT).show();}});} public void cetakPdf() {
             runOnUiThread(() -> { PrintManager pm = (PrintManager) getSystemService(Context.PRINT_SERVICE); pm.print("Bahtsul Masail", webView.createPrintDocumentAdapter("BM-Teknokarya"), new PrintAttributes.Builder().build()); });
         }
     }
