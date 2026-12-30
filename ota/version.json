@@ -1,1 +1,1 @@
-{"version": 22,"notes":"OTA #22: Ringankan paket OTA (hanya index.html ~25KB) agar tembus di sinyal lemah + sitasi halaman kitab DB","files":["index.html"]}
+{"version": 23,"notes":"OTA #23: Fallback pencarian lintas seluruh kitab lokal sebelum mode umum + transparansi indeks DB","files":["index.html"]}
