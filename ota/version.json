@@ -1,1 +1,1 @@
-{"version": 21,"notes":"OTA #21: Standardisasi sitasi halaman kitab DB, optimasi sinyal lemah, pembaruan Profil & Karya, dan indikator versi","files":["index.html","images/kasepuhan.png","images/pimpinan.png","images/kyai_asep.png"]}
+{"version": 22,"notes":"OTA #22: Ringankan paket OTA (hanya index.html ~25KB) agar tembus di sinyal lemah + sitasi halaman kitab DB","files":["index.html"]}
