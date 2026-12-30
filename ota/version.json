@@ -1,1 +1,1 @@
-{"version": 23,"notes":"OTA #23: Fallback pencarian lintas seluruh kitab lokal sebelum mode umum + transparansi indeks DB","files":["index.html"]}
+{"version": 24,"notes":"OTA #24: Normalisasi harakat/syakal otomatis pada kata kunci Arab agar pencarian FTS5 lokal 100% tajam","files":["index.html"]}
